@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>HaulCoreTests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="HaulCoreTests.cs" />
+    <Compile Include="../src/HaulCore.cs" />
+  </ItemGroup>
+</Project>
