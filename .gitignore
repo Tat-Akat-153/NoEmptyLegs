@@ -1,0 +1,7 @@
+# Build outputs
+bin/
+obj/
+tests/bin/
+tests/obj/
+*.user
+.vs/
