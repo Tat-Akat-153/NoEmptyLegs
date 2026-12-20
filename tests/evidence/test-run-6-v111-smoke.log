@@ -48,8 +48,8 @@
 [Error  :   BepInEx] Could not load [Common API Nebula Compatibility 1.6.7.0] because it has missing dependencies: dsp.nebula-multiplayer-api
 [Info   :   BepInEx] Loading [Tat Vertical Logistics 3.1.0]
 [Info   :Tat Vertical Logistics] Tat Vertical Logistics 3.1.0 loaded. RememberedMode=VerticalThenHorizontal, initial default=Ramp, tech=1711
-[Info   :   BepInEx] Loading [No Empty Legs 1.1.0]
-[Info   :No Empty Legs] No Empty Legs 1.1.0 loaded. Outbound=on, Return=on, LocalOutbound=on, LocalReturn=on, VerboseLog=on, LocalScenarioTest=on.
+[Info   :   BepInEx] Loading [No Empty Legs 1.1.1]
+[Info   :No Empty Legs] No Empty Legs 1.1.1 loaded. Outbound=on, Return=on, VerboseLog=on. Planetary drones are left to vanilla logistics (no drone hooks installed).
 [Info   :   BepInEx] Loading [CruiseAssist-N 1.4.6]
 [Info   :CruiseAssist-N] save config.
 [Info   :   BepInEx] Loading [Autopilot-N 1.4.6]
@@ -131,72 +131,8 @@ lazyLoad:True reduceRAM:False
 [Info   :DSP Mod Save] File has mod Appun.DSP.plugin.StarMapMemo save data starting from 186
 [Info   :DSP Mod Save] File has mod dsp.common-api.CommonAPI save data starting from 194
 [Info   :DSP Mod Save] File has mod starfi5h.plugin.LossyCompression save data starting from 211
-[Info   :DSP Power Priority] Loaded power priorities for 1 planets.
+[Info   :DSP Power Priority] Loaded power priorities for 0 planets.
 [Info   :DSP Mod Save] Post Load!
 [Info   :LossyCompression] Import format version: 1
-[Info   :LossyCompression] Decompress DysonShell: 0 bytes 0.0023313s
-[Info   :LossyCompression] Decompress DysonSwarm: 0 bytes 0.0010536s
-[Info   :No Empty Legs] [diag-local] hook planet=101 station=1 workDrones=0 idleDrones=0 localPairs=0
-[Info   :No Empty Legs] [diag-local] hook planet=102 station=1 workDrones=0 idleDrones=0 localPairs=0
-[Info   :No Empty Legs] [diag-local] hook planet=103 station=1 workDrones=0 idleDrones=0 localPairs=0
-[Info   :No Empty Legs] [local-test] enter owner.planet=104 owner.id=1 factory.planet=104 transport=True poolLen=16
-[Info   :No Empty Legs] [local-test] enter owner.planet=102 owner.id=1 factory.planet=102 transport=True poolLen=64
-[Info   :No Empty Legs] [local-test] enter owner.planet=403 owner.id=1 factory.planet=403 transport=True poolLen=16
-[Info   :No Empty Legs] [local-test] no candidates on planet=403 candidates=1 poolLen=16
-[Info   :No Empty Legs] [local-test] no candidates on planet=102 candidates=0 poolLen=64
-[Info   :No Empty Legs] [local-test] setup1 planet=101 A=2(stellar=True,ships=0) B=1(stellar=True,ships=9) carries=70 deliveryDrones=10 threshold=6 qty=6 A.pairs=2 B.pairs=2
-[Info   :No Empty Legs] [local-test] setup1 planet=104 A=2(stellar=True,ships=0) B=4(stellar=True,ships=2) carries=70 deliveryDrones=10 threshold=6 qty=6 A.pairs=2 B.pairs=2
-[Info   :No Empty Legs] [local-test] setup1 planet=103 A=2(stellar=True,ships=5) B=1(stellar=True,ships=10) carries=70 deliveryDrones=10 threshold=6 qty=6 A.pairs=2 B.pairs=2
-[Info   :No Empty Legs] [diag-paironly] planet=101 station=1 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-paironly] planet=103 station=1 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-work] planet=101 station=2 work=1 idle=2 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=104 station=2 work=1 idle=2 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=103 station=2 work=1 idle=2 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [顺路带货] 行星内去程：行星#103 站#2 → 站#1，物品#1001 ×6（无人机位 0）
-[Info   :No Empty Legs] [顺路带货] 行星内去程：行星#101 站#2 → 站#1，物品#1001 ×6（无人机位 0）
-[Info   :No Empty Legs] [顺路带货] 行星内去程：行星#104 站#2 → 站#4，物品#1001 ×6（无人机位 0）
-[Info   :No Empty Legs] [diag-paironly] planet=104 station=4 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-paironly] planet=101 station=1 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-paironly] planet=103 station=1 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-work] planet=104 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=101 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=103 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-paironly] planet=104 station=4 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-paironly] planet=101 station=1 work=0 idle=0 localPairs=2
-[Info   :No Empty Legs] [diag-work] planet=104 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=103 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=101 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=101 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=103 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-work] planet=104 station=2 work=2 idle=1 localPairs=2 localPairLen=8 storage=5
-[Info   :No Empty Legs] [diag-local] calls=1002 workDronesSeen=2013 localPairsSeen=2026 emptyOutSeen=162 emptyRetSeen=64 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=1002 workDronesSeen=2013 localPairsSeen=2026 emptyOutSeen=162 emptyRetSeen=64 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=1002 workDronesSeen=2013 localPairsSeen=2026 emptyOutSeen=162 emptyRetSeen=64 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=1004 workDronesSeen=2019 localPairsSeen=2032 emptyOutSeen=162 emptyRetSeen=64 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-all] calls=30001 workStationTicks=1826 workSum=3644 idleSum=1829 pairSum=3652
-[Info   :No Empty Legs] [diag-local] calls=2000 workDronesSeen=4014 localPairsSeen=4032 emptyOutSeen=162 emptyRetSeen=67 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=2000 workDronesSeen=4014 localPairsSeen=4032 emptyOutSeen=162 emptyRetSeen=67 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=2002 workDronesSeen=4018 localPairsSeen=4036 emptyOutSeen=162 emptyRetSeen=69 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=2002 workDronesSeen=4018 localPairsSeen=4036 emptyOutSeen=162 emptyRetSeen=69 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=3001 workDronesSeen=6018 localPairsSeen=6034 emptyOutSeen=162 emptyRetSeen=192 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=3001 workDronesSeen=6018 localPairsSeen=6034 emptyOutSeen=162 emptyRetSeen=192 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=3003 workDronesSeen=6022 localPairsSeen=6038 emptyOutSeen=162 emptyRetSeen=192 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=3003 workDronesSeen=6022 localPairsSeen=6038 emptyOutSeen=162 emptyRetSeen=192 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=4000 workDronesSeen=8015 localPairsSeen=8032 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=4001 workDronesSeen=8017 localPairsSeen=8034 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=4002 workDronesSeen=8019 localPairsSeen=8036 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=4003 workDronesSeen=8021 localPairsSeen=8038 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-all] calls=120000 workStationTicks=4598 workSum=9187 idleSum=4602 pairSum=9198
-[Info   :No Empty Legs] [diag-all] calls=120000 workStationTicks=4598 workSum=9187 idleSum=4602 pairSum=9198
-[Info   :No Empty Legs] [diag-all] calls=120000 workStationTicks=4598 workSum=9187 idleSum=4602 pairSum=9198
-[Info   :No Empty Legs] [diag-all] calls=120000 workStationTicks=4598 workSum=9187 idleSum=4602 pairSum=9198
-[Info   :No Empty Legs] [diag-all] calls=120000 workStationTicks=4598 workSum=9187 idleSum=4602 pairSum=9198
-[Info   :No Empty Legs] [diag-local] calls=5000 workDronesSeen=10015 localPairsSeen=10032 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=5001 workDronesSeen=10017 localPairsSeen=10034 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=5002 workDronesSeen=10019 localPairsSeen=10036 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=5003 workDronesSeen=10021 localPairsSeen=10038 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [local-test] setup2 (loaded push, zero return stock) A=2 B=1 A.pairs=2
-[Info   :No Empty Legs] [diag-local] calls=6000 workDronesSeen=11832 localPairsSeen=12032 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=6001 workDronesSeen=11833 localPairsSeen=12034 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=6002 workDronesSeen=11834 localPairsSeen=12036 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
-[Info   :No Empty Legs] [diag-local] calls=6003 workDronesSeen=11835 localPairsSeen=12038 emptyOutSeen=162 emptyRetSeen=256 loadedOut=3 loadedRet=0
+[Info   :LossyCompression] Decompress DysonShell: 0 bytes 0.0026334s
+[Info   :LossyCompression] Decompress DysonSwarm: 0 bytes 0.0011081s

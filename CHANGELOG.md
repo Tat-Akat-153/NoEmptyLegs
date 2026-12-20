@@ -1,15 +1,20 @@
 # Changelog
 
+## 1.1.1
+
+- Removed the planetary logistics drone (intra-planet small aircraft) changes added in 1.1.0:
+  - Deleted the `StationComponent.InternalTickLocal` Harmony postfix and all local drone cargo-selection / order-rewriting helpers.
+  - Removed the `LocalOutboundBackfill` and `LocalReturnBackfill` config keys, `LocalPatchHealthy`, and related startup logging.
+  - Removed the local drone unit tests; the remaining 19 interstellar selection tests pass.
+- Reason: vanilla drones already load any unreserved return cargo above zero (partial loads included) after a loaded delivery, so the experimental drone hooks were redundant overlap with vanilla local logistics. Drones are now left entirely to vanilla behavior.
+- Interstellar vessel backfill (outbound `DetermineDispatch` hook and return `InternalTickRemote` hook) is unchanged.
+- Verified: plugin loads in game 0.10.35.29659 with no errors and no planetary hook installed; 19/19 unit tests pass.
+
 ## 1.1.0
 
-- Added planetary logistics drone (intra-planet small aircraft) backfill for Dyson Sphere Program 0.10.35.29659.
-  - Outbound: an empty drone still in its pre-launch window loads owner-supplied / destination-demanded cargo from the station's `localPairs` before flying out to fetch.
-  - Return: an empty drone hovering at the remote station after unloading (or after a failed fetch) is re-checked against `localPairs` and loads any unreserved return cargo before flying home.
-  - Local cargo selection respects `localOrder` reservations, local supply/demand counts, total counts, warper exclusion (1210), proliferation-point sharing (`split_inc` rule) and `RegisterPlanetInternalStat` traffic statistics.
-- New config keys: `LocalOutboundBackfill` (default `true`) and `LocalReturnBackfill` (default `true`) under `[General]`.
-- New third Hook: Harmony Postfix on `StationComponent.InternalTickLocal`; existing hooks on `DetermineDispatch` and `InternalTickRemote` are unchanged.
-- Unit tests expanded from 19 to 27 (local supply/demand availability, local outbound/return selection, local logic separation, local sequential reservations, single-item loads, warper exclusion, malformed inputs).
-- Verified in-game: local outbound `行星内去程 ×6` and local return `行星内返程 ×7` logged on a controlled local route, alongside interstellar ship backfill; no mod errors.
+- Added experimental planetary logistics drone backfill (later removed in 1.1.1).
+- New config keys `LocalOutboundBackfill` / `LocalReturnBackfill`.
+- New third Hook on `StationComponent.InternalTickLocal`.
 
 ## 1.0.0
 

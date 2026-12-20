@@ -11,23 +11,18 @@ namespace DspNoEmptyLegs
     {
         public const string PluginGuid = "local.dsp.noempty.legs";
         public const string PluginName = "No Empty Legs";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.1.1";
 
         private ConfigEntry<bool> configEnabled;
         private ConfigEntry<bool> configOutbound;
         private ConfigEntry<bool> configReturn;
-        private ConfigEntry<bool> configLocalOutbound;
-        private ConfigEntry<bool> configLocalReturn;
         private ConfigEntry<bool> configVerbose;
 
         internal static bool OutboundEnabled { get; private set; }
         internal static bool ReturnEnabled { get; private set; }
-        internal static bool LocalOutboundEnabled { get; private set; }
-        internal static bool LocalReturnEnabled { get; private set; }
         internal static bool VerboseLog { get; private set; }
         internal static bool OutboundPatchHealthy { get; private set; }
         internal static bool ReturnPatchHealthy { get; private set; }
-        internal static bool LocalPatchHealthy { get; private set; }
 
         private static ManualLogSource logSource;
         private Harmony harmony;
@@ -51,16 +46,6 @@ namespace DspNoEmptyLegs
                 "ReturnBackfill",
                 true,
                 "星际运输船返程顺路带货：运输船在目的站卸货后，把目的站可供、本站所需的货物带回，不要求装满。/ Load cargo on an otherwise empty return leg of interstellar vessels; partial loads are allowed.");
-            configLocalOutbound = Config.Bind(
-                "General",
-                "LocalOutboundBackfill",
-                true,
-                "行星内无人机去程顺路带货：小飞机空船出发去取货前，先装上本站可供、目的站所需的货物。/ Load cargo on an otherwise empty outbound leg of planetary logistics drones.");
-            configLocalReturn = Config.Bind(
-                "General",
-                "LocalReturnBackfill",
-                true,
-                "行星内无人机返程顺路带货：小飞机在目的站卸货后，把目的站可供、本站所需的货物带回，不要求装满。/ Load cargo on an otherwise empty return leg of planetary logistics drones; partial loads are allowed.");
             configVerbose = Config.Bind(
                 "Diagnostics",
                 "VerboseLog",
@@ -70,8 +55,6 @@ namespace DspNoEmptyLegs
             configEnabled.SettingChanged += OnConfigChanged;
             configOutbound.SettingChanged += OnConfigChanged;
             configReturn.SettingChanged += OnConfigChanged;
-            configLocalOutbound.SettingChanged += OnConfigChanged;
-            configLocalReturn.SettingChanged += OnConfigChanged;
             configVerbose.SettingChanged += OnConfigChanged;
             RefreshConfig();
 
@@ -97,23 +80,12 @@ namespace DspNoEmptyLegs
                 LogError("Return backfill patch failed; vanilla empty return behavior remains. " + ex);
             }
 
-            try
-            {
-                LocalPatchHealthy = HaulPatches.InstallLocalPatch(harmony);
-            }
-            catch (Exception ex)
-            {
-                LocalPatchHealthy = false;
-                LogError("Planetary drone backfill patch failed; vanilla drone behavior remains. " + ex);
-            }
-
             LogInfo(
                 PluginName + " " + PluginVersion + " loaded. " +
                 "Outbound=" + (OutboundPatchHealthy ? (OutboundEnabled ? "on" : "patched, disabled by config") : "UNAVAILABLE") + ", " +
                 "Return=" + (ReturnPatchHealthy ? (ReturnEnabled ? "on" : "patched, disabled by config") : "UNAVAILABLE") + ", " +
-                "LocalOutbound=" + (LocalPatchHealthy ? (LocalOutboundEnabled ? "on" : "patched, disabled by config") : "UNAVAILABLE") + ", " +
-                "LocalReturn=" + (LocalPatchHealthy ? (LocalReturnEnabled ? "on" : "patched, disabled by config") : "UNAVAILABLE") + ", " +
-                "VerboseLog=" + (VerboseLog ? "on" : "off") + ".");
+                "VerboseLog=" + (VerboseLog ? "on" : "off") + ". " +
+                "Planetary drones are left to vanilla logistics (no drone hooks installed).");
         }
 
         private void OnConfigChanged(object sender, EventArgs e)
@@ -121,8 +93,6 @@ namespace DspNoEmptyLegs
             RefreshConfig();
             LogInfo("Config reloaded: Outbound=" + (OutboundEnabled ? "on" : "off") +
                     ", Return=" + (ReturnEnabled ? "on" : "off") +
-                    ", LocalOutbound=" + (LocalOutboundEnabled ? "on" : "off") +
-                    ", LocalReturn=" + (LocalReturnEnabled ? "on" : "off") +
                     ", VerboseLog=" + (VerboseLog ? "on" : "off") + ".");
         }
 
@@ -131,8 +101,6 @@ namespace DspNoEmptyLegs
             bool master = configEnabled != null && configEnabled.Value;
             OutboundEnabled = master && configOutbound != null && configOutbound.Value;
             ReturnEnabled = master && configReturn != null && configReturn.Value;
-            LocalOutboundEnabled = master && configLocalOutbound != null && configLocalOutbound.Value;
-            LocalReturnEnabled = master && configLocalReturn != null && configLocalReturn.Value;
             VerboseLog = configVerbose != null && configVerbose.Value;
         }
 

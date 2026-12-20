@@ -28,14 +28,6 @@ namespace DspNoEmptyLegs.Tests
             Run("Mismatched items, logics and directions are rejected", TestRejectInvalidPairs);
             Run("Reservations prevent double-booking across ships", TestSequentialReservations);
             Run("Single loadable item is enough", TestSingleItemThreshold);
-            Run("Local supply availability respects local and remote reservations", TestLocalSupplyAvailability);
-            Run("Local demand availability respects local and remote reservations", TestLocalDemandAvailability);
-            Run("Local outbound selects owner supply -> destination demand", TestLocalOutboundBasic);
-            Run("Local return selects destination supply -> owner demand", TestLocalReturnBasic);
-            Run("Local helpers require LocalLogic, remote-only slots are ignored", TestLocalLogicSeparation);
-            Run("Local reservations prevent double-booking across drones", TestLocalSequentialReservations);
-            Run("Local one-item load works and warper 1210 is excluded", TestLocalSingleItemAndWarper);
-            Run("Local malformed inputs return false safely", TestLocalMalformedInputs);
             Run("Malformed inputs return false safely", TestMalformedInputs);
 
             Console.WriteLine();
@@ -81,8 +73,7 @@ namespace DspNoEmptyLegs.Tests
             HaulStorageLogic remoteLogic,
             int inc = 0,
             int remoteOrder = 0,
-            int localOrder = 0,
-            HaulStorageLogic localLogic = HaulStorageLogic.None)
+            int localOrder = 0)
         {
             return new HaulSlot
             {
@@ -91,7 +82,6 @@ namespace DspNoEmptyLegs.Tests
                 Inc = inc,
                 Max = max,
                 RemoteLogic = (int)remoteLogic,
-                LocalLogic = (int)localLogic,
                 RemoteOrder = remoteOrder,
                 LocalOrder = localOrder
             };
@@ -498,189 +488,6 @@ namespace DspNoEmptyLegs.Tests
                 HaulRules.GetSearchGroups(HaulRoutePriority.Prioritize), 1, 2, false, 100, NewCursors(), out HaulPlan plan);
             Check(ok, "partial return cargo should be selected");
             Equal(3, plan.Count, "qty clamped by remaining owner demand (max 100 - remoteOrder 97 = 3)");
-        }
-
-        private static void TestLocalSupplyAvailability()
-        {
-            Equal(50, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply)), "plain local");
-            Equal(30, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, localOrder: -20, localLogic: HaulStorageLogic.Supply)), "local reserved");
-            Equal(40, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, remoteOrder: -10, localLogic: HaulStorageLogic.Supply)), "remote reserved");
-            Equal(20, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, remoteOrder: -10, localOrder: -20, localLogic: HaulStorageLogic.Supply)), "both reserved");
-            Equal(0, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, localOrder: -50, localLogic: HaulStorageLogic.Supply)), "fully reserved");
-            Equal(0, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.Supply, localLogic: HaulStorageLogic.None)), "remote-only supply is not local supply");
-            Equal(0, HaulRules.GetLocalSupplyAvailable(Slot(1001, 50, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand)), "local demand is not local supply");
-            Equal(0, HaulRules.GetLocalSupplyAvailable(Slot(HaulRules.WarperItemId, 50, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply)), "warper excluded");
-        }
-
-        private static void TestLocalDemandAvailability()
-        {
-            Equal(100, HaulRules.GetLocalDemandAvailable(Slot(1001, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand)), "plain local");
-            Equal(80, HaulRules.GetLocalDemandAvailable(Slot(1001, 0, 100, HaulStorageLogic.None, localOrder: 20, localLogic: HaulStorageLogic.Demand)), "local incoming");
-            Equal(70, HaulRules.GetLocalDemandAvailable(Slot(1001, 0, 100, HaulStorageLogic.None, remoteOrder: 30, localLogic: HaulStorageLogic.Demand)), "remote incoming");
-            Equal(50, HaulRules.GetLocalDemandAvailable(Slot(1001, 0, 100, HaulStorageLogic.None, remoteOrder: 30, localOrder: 20, localLogic: HaulStorageLogic.Demand)), "both incoming");
-            Equal(0, HaulRules.GetLocalDemandAvailable(Slot(1001, 100, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand)), "full");
-            Equal(0, HaulRules.GetLocalDemandAvailable(Slot(1001, 0, 100, HaulStorageLogic.Demand, localLogic: HaulStorageLogic.None)), "remote-only demand is not local demand");
-        }
-
-        private static void TestLocalOutboundBasic()
-        {
-            var owner = new[]
-            {
-                Slot(1001, 50, 100, HaulStorageLogic.None, inc: 12, localOrder: -5, localLogic: HaulStorageLogic.Supply),
-                Slot(2002, 0, 100, HaulStorageLogic.None, localOrder: 0, localLogic: HaulStorageLogic.Demand)
-            };
-            var dest = new[]
-            {
-                Slot(1001, 80, 100, HaulStorageLogic.None, localOrder: 5, localLogic: HaulStorageLogic.Demand),
-                Slot(2002, 30, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply)
-            };
-            // owner local supply avail = min(50, 45, 45) = 45; dest local demand avail = min(15, 15) = 15
-            var pairs = new[] { P(1, 0, 2, 0), P(2, 1, 1, 1) };
-            var source = new ArrayPairSource { Pairs = pairs };
-            var cursors = NewCursors();
-
-            bool ok = HaulRules.TrySelectLocalCargo(owner, dest, source, pairs.Length, 1, 2, true, 50, cursors, out HaulPlan plan);
-            Check(ok, "should select local outbound cargo");
-            Equal(0, plan.GroupIndex, "flat local bucket");
-            Equal(1, plan.SupplyId, "supply station id");
-            Equal(0, plan.SupplyIndex, "supply index");
-            Equal(2, plan.DemandId, "demand station id");
-            Equal(0, plan.DemandIndex, "demand index");
-            Equal(1001, plan.ItemId, "item");
-            Equal(15, plan.Count, "qty clamped by destination remaining demand");
-            Equal(1, cursors[0], "cursor advanced");
-
-            // With no destination reservation left, capacity/count would allow 45.
-            dest[0].LocalOrder = 0;
-            dest[0].Count = 0;
-            ok = HaulRules.TrySelectLocalCargo(owner, dest, source, pairs.Length, 1, 2, true, 100, cursors, out HaulPlan plan2);
-            Check(ok, "second selection");
-            Equal(45, plan2.Count, "qty clamped by owner local supply (50 - 5 reserved)");
-        }
-
-        private static void TestLocalReturnBasic()
-        {
-            var owner = new[]
-            {
-                Slot(1001, 50, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply),
-                Slot(2002, 0, 100, HaulStorageLogic.None, localOrder: 10, localLogic: HaulStorageLogic.Demand)
-            };
-            var dest = new[]
-            {
-                Slot(1001, 80, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand),
-                Slot(2002, 23, 100, HaulStorageLogic.None, localOrder: -5, localLogic: HaulStorageLogic.Supply)
-            };
-            // dest local supply avail = min(23, 18, 18) = 18; owner local demand = 100 - 10 = 90
-            var pairs = new[] { P(1, 0, 2, 0), P(2, 1, 1, 1) };
-            var source = new ArrayPairSource { Pairs = pairs };
-            var cursors = NewCursors();
-
-            bool ok = HaulRules.TrySelectLocalCargo(owner, dest, source, pairs.Length, 1, 2, false, 50, cursors, out HaulPlan plan);
-            Check(ok, "should select local return cargo");
-            Equal(0, plan.GroupIndex, "flat local bucket");
-            Equal(2, plan.SupplyId, "supply station id (dest)");
-            Equal(1, plan.SupplyIndex, "supply index in dest");
-            Equal(1, plan.DemandId, "demand station id (owner)");
-            Equal(1, plan.DemandIndex, "demand index in owner");
-            Equal(2002, plan.ItemId, "item");
-            Equal(18, plan.Count, "qty = min(50, 23-5, 90)");
-        }
-
-        private static void TestLocalLogicSeparation()
-        {
-            // Slots configured only for remote logistics must never be picked by local helpers.
-            var owner = new[] { Slot(1001, 50, 100, HaulStorageLogic.Supply, localLogic: HaulStorageLogic.None) };
-            var dest = new[] { Slot(1001, 0, 100, HaulStorageLogic.Demand, localLogic: HaulStorageLogic.None) };
-            var pairs = new[] { P(1, 0, 2, 0) };
-            var source = new ArrayPairSource { Pairs = pairs };
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 1, 1, 2, true, 50, NewCursors(), out _),
-                "remote-only slots must not produce local cargo");
-
-            // And local-only slots are ignored by the remote helper.
-            var localOwner = new[] { Slot(1001, 50, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply) };
-            var localDest = new[] { Slot(1001, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand) };
-            var remoteSet = MakePairs(null, new[] { P(1, 0, 2, 0) }, null, null, null, null);
-            Check(!HaulRules.TrySelectCargo(localOwner, localDest, remoteSet.Source, remoteSet.Offsets,
-                HaulRules.GetSearchGroups(HaulRoutePriority.Prioritize), 1, 2, true, 50, NewCursors(), out _),
-                "local-only slots must not produce remote cargo");
-        }
-
-        private static void TestLocalSequentialReservations()
-        {
-            var owner = new[]
-            {
-                Slot(1001, 30, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply),
-                Slot(2002, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand)
-            };
-            var dest = new[]
-            {
-                Slot(1001, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand),
-                Slot(2002, 10, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply)
-            };
-            var pairs = new[] { P(1, 0, 2, 0), P(2, 1, 1, 1) };
-            var source = new ArrayPairSource { Pairs = pairs };
-            var cursors = NewCursors();
-
-            // Drone 1, capacity 20: carries 20 of item 1001 to dest.
-            Check(HaulRules.TrySelectLocalCargo(owner, dest, source, 2, 1, 2, true, 20, cursors, out HaulPlan p1), "drone 1");
-            Equal(20, p1.Count, "drone 1 qty");
-            owner[0].Count -= p1.Count;
-            dest[0].LocalOrder += p1.Count;
-
-            // Drone 2, capacity 50: only 10 left in owner stock, 80 demand left.
-            Check(HaulRules.TrySelectLocalCargo(owner, dest, source, 2, 1, 2, true, 50, cursors, out HaulPlan p2), "drone 2");
-            Equal(10, p2.Count, "drone 2 qty");
-            owner[0].Count -= p2.Count;
-            dest[0].LocalOrder += p2.Count;
-
-            // Drone 3 sees no stock.
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 2, 1, 2, true, 50, cursors, out _), "drone 3 empty");
-
-            // Return direction: owner now has 40 reserved incoming on its demand slot; remote stock 10.
-            owner[1].LocalOrder = 20; // incoming reservation from previous pushes
-            Check(HaulRules.TrySelectLocalCargo(owner, dest, source, 2, 1, 2, false, 50, cursors, out HaulPlan pr), "return");
-            Equal(10, pr.Count, "return qty from dest supply");
-            Equal(2002, pr.ItemId, "return item");
-        }
-
-        private static void TestLocalSingleItemAndWarper()
-        {
-            var owner = new[]
-            {
-                Slot(HaulRules.WarperItemId, 100, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply),
-                Slot(1001, 1, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply)
-            };
-            var dest = new[]
-            {
-                Slot(HaulRules.WarperItemId, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand),
-                Slot(1001, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand)
-            };
-            var pairs = new[] { P(1, 0, 2, 0), P(1, 1, 2, 1) };
-            var source = new ArrayPairSource { Pairs = pairs };
-            Check(HaulRules.TrySelectLocalCargo(owner, dest, source, 2, 1, 2, true, 50, NewCursors(), out HaulPlan plan),
-                "second local pair should be used");
-            Equal(1001, plan.ItemId, "warper pair skipped");
-            Equal(1, plan.Count, "one item is enough");
-
-            var onlyWarper = new[] { P(1, 0, 2, 0) };
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, new ArrayPairSource { Pairs = onlyWarper }, 1, 1, 2, true, 50, NewCursors(), out _),
-                "warper must not be loaded locally");
-        }
-
-        private static void TestLocalMalformedInputs()
-        {
-            var owner = new[] { Slot(1001, 10, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Supply) };
-            var dest = new[] { Slot(1001, 0, 100, HaulStorageLogic.None, localLogic: HaulStorageLogic.Demand) };
-            var pairs = new[] { P(1, 0, 2, 0) };
-            var source = new ArrayPairSource { Pairs = pairs };
-
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 0, 1, 2, true, 50, NewCursors(), out _), "zero pair count");
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, -1, 1, 2, true, 50, NewCursors(), out _), "negative pair count");
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 1, 1, 1, true, 50, NewCursors(), out _), "same station id");
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 1, 1, 2, true, 0, NewCursors(), out _), "zero capacity");
-            Check(!HaulRules.TrySelectLocalCargo(null, dest, source, 1, 1, 2, true, 50, NewCursors(), out _), "null owner");
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 1, 1, 2, true, 50, null, out _), "null cursors");
-            Check(!HaulRules.TrySelectLocalCargo(owner, dest, source, 1, 1, 2, true, 50, new int[6], out _), "short cursors");
         }
 
         private static void TestMalformedInputs()

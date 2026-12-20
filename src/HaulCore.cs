@@ -31,7 +31,6 @@ namespace DspNoEmptyLegs
         public int LocalOrder;
         public int RemoteOrder;
         public int Max;
-        public int LocalLogic;
         public int RemoteLogic;
 
         public int LocalSupplyCount { get { return Count + LocalOrder; } }
@@ -95,7 +94,6 @@ namespace DspNoEmptyLegs
         private static readonly int[] PrioritizeGroups = { 1, 2, 3, 4, 5 };
         private static readonly int[] RouteOnlyGroups = { 1, 2, 3, 4 };
         private static readonly int[] IgnoreGroups = { 0 };
-        private static readonly int[] LocalGroups = { 0 };
         private static readonly int[] NoGroups = new int[0];
 
         /// <summary>
@@ -189,77 +187,6 @@ namespace DspNoEmptyLegs
             return count;
         }
 
-        /// <summary>Unreserved units that may leave a local-supply slot (planetary drones).</summary>
-        public static int GetLocalSupplyAvailable(in HaulSlot slot)
-        {
-            if (slot.ItemId <= 0 || slot.ItemId == WarperItemId)
-            {
-                return 0;
-            }
-            if (slot.LocalLogic != (int)HaulStorageLogic.Supply)
-            {
-                return 0;
-            }
-
-            int available = Math.Min(slot.Count, slot.LocalSupplyCount);
-            if (slot.TotalSupplyCount < available)
-            {
-                available = slot.TotalSupplyCount;
-            }
-            return available > 0 ? available : 0;
-        }
-
-        /// <summary>Unreserved space in a local-demand slot (planetary drones).</summary>
-        public static int GetLocalDemandAvailable(in HaulSlot slot)
-        {
-            if (slot.ItemId <= 0 || slot.ItemId == WarperItemId)
-            {
-                return 0;
-            }
-            if (slot.LocalLogic != (int)HaulStorageLogic.Demand)
-            {
-                return 0;
-            }
-
-            int available = Math.Min(slot.LocalDemandCount, slot.TotalDemandCount);
-            return available > 0 ? available : 0;
-        }
-
-        /// <summary>Maximum cargo that can move between two local slots using a planetary drone.</summary>
-        public static int GetLocalLoadableCount(in HaulSlot supplySlot, in HaulSlot demandSlot, int droneCarries)
-        {
-            if (droneCarries <= 0)
-            {
-                return 0;
-            }
-            if (supplySlot.ItemId <= 0 || supplySlot.ItemId != demandSlot.ItemId)
-            {
-                return 0;
-            }
-
-            int supply = GetLocalSupplyAvailable(in supplySlot);
-            if (supply <= 0)
-            {
-                return 0;
-            }
-            int demand = GetLocalDemandAvailable(in demandSlot);
-            if (demand <= 0)
-            {
-                return 0;
-            }
-
-            int count = droneCarries;
-            if (supply < count)
-            {
-                count = supply;
-            }
-            if (demand < count)
-            {
-                count = demand;
-            }
-            return count;
-        }
-
         /// <summary>
         /// Exact equivalent of StationComponent.split_inc: returns the proliferation points
         /// belonging to the first <paramref name="take"/> items of a stack.
@@ -315,46 +242,6 @@ namespace DspNoEmptyLegs
                 ownerIsSupply,
                 shipCarries,
                 groupCursors,
-                false,
-                out plan);
-        }
-
-        /// <summary>
-        /// Planetary-drone variant: localPairs is one flat list with no route-priority buckets.
-        /// Pair ids are station.id values within the planet's local station pool.
-        /// </summary>
-        public static bool TrySelectLocalCargo<T>(
-            HaulSlot[] ownerSlots,
-            HaulSlot[] otherSlots,
-            T pairs,
-            int pairCount,
-            int ownerId,
-            int otherId,
-            bool ownerIsSupply,
-            int droneCarries,
-            int[] groupCursors,
-            out HaulPlan plan)
-            where T : struct, IHaulPairSource
-        {
-            plan = default(HaulPlan);
-            if (pairCount <= 0)
-            {
-                return false;
-            }
-
-            int[] offsets = { 0, pairCount, pairCount, pairCount, pairCount, pairCount, pairCount };
-            return TrySelectCargoCore(
-                ownerSlots,
-                otherSlots,
-                pairs,
-                offsets,
-                LocalGroups,
-                ownerId,
-                otherId,
-                ownerIsSupply,
-                droneCarries,
-                groupCursors,
-                true,
                 out plan);
         }
 
@@ -369,7 +256,6 @@ namespace DspNoEmptyLegs
             bool ownerIsSupply,
             int capacity,
             int[] groupCursors,
-            bool localPool,
             out HaulPlan plan)
             where T : struct, IHaulPairSource
         {
@@ -435,9 +321,7 @@ namespace DspNoEmptyLegs
                         }
                     }
 
-                    int count = localPool
-                        ? GetLocalLoadableCount(in supplySlot, in demandSlot, capacity)
-                        : GetLoadableCount(in supplySlot, in demandSlot, capacity);
+                    int count = GetLoadableCount(in supplySlot, in demandSlot, capacity);
                     if (count <= 0)
                     {
                         continue;
