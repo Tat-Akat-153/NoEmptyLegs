@@ -2,6 +2,6 @@
   "name": "NoEmptyLegs",
   "version_number": "1.1.1",
   "website_url": "",
-  "description": "Loads cargo on otherwise empty legs of interstellar logistics vessels, including partial loads. Planetary drones are left to vanilla. / 让星际运输船不再空去空回，零头也能顺路带；行星内小船未改动。",
+  "description": "Adds outbound and return cargo backfill for interstellar logistics vessels, including partial loads. Planetary drones are left untouched.",
   "dependencies": []
 }
