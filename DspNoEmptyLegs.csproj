@@ -6,9 +6,9 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>DspNoEmptyLegs</AssemblyName>
     <RootNamespace>DspNoEmptyLegs</RootNamespace>
-    <Version>1.1.1</Version>
-    <AssemblyVersion>1.1.1.0</AssemblyVersion>
-    <FileVersion>1.1.1.0</FileVersion>
+    <Version>1.1.2</Version>
+    <AssemblyVersion>1.1.2.0</AssemblyVersion>
+    <FileVersion>1.1.2.0</FileVersion>
     <Description>Loads cargo on otherwise empty outbound and return legs of interstellar logistics vessels in Dyson Sphere Program.</Description>
     <Authors>No Empty Legs contributors</Authors>
     <Product>No Empty Legs</Product>

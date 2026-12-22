@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Version bump re-release of 1.1.1 for Thunderstore (1.1.1 already exists under namespace `Tat-Akat-153`, package name `NoEmptyLegs`). No functional code changes.
+- Includes the 137-character ASCII `manifest.json` description fix and the rebuilt Thunderstore package.
+
 ## 1.1.1
 
 - Removed the planetary logistics drone (intra-planet small aircraft) changes added in 1.1.0:

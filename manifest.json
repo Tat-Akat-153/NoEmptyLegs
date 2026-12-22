@@ -1,6 +1,6 @@
 {
   "name": "NoEmptyLegs",
-  "version_number": "1.1.1",
+  "version_number": "1.1.2",
   "website_url": "",
   "description": "Adds outbound and return cargo backfill for interstellar logistics vessels, including partial loads. Planetary drones are left untouched.",
   "dependencies": []

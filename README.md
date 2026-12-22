@@ -36,7 +36,7 @@
 - 小船去程也有反向配对带货，只是要求可装量超过起送阈值 `(droneCarries - 1) × deliveryDrones / 100`（默认 `deliveryDrones = 10`，约 10%）。
 - 星际运输船（大船）则不同：返程要求整船量，去程默认起送量 `deliveryShips = 100`，所以大船更需要本 Mod 补零头。
 
-1.1.0 曾实验性加入小船的去程/返程补货，但复查后确认与原版自带的返程带货重复，还额外介入了本地订单/预留。**1.1.1 已把相关 Hook、选货代码、配置项全部删除**，不再挂钩 `InternalTickLocal`；小船完全按原版运行。
+1.1.0 曾实验性加入小船的去程/返程补货，但复查后确认与原版自带的返程带货重复，还额外介入了本地订单/预留。**1.1.1 已把相关 Hook、选货代码、配置项全部删除**，不再挂钩 `InternalTickLocal`；小船完全按原版运行。1.1.2 仅因 Thunderstore 上 1.1.1 版本号已被占用而升版重发，无功能变化。
 
 ---
 
@@ -62,8 +62,8 @@ Mod **不会改变**：航程、目的地、耗电、翘曲器消耗、原版派
    （`DspNoEmptyLegs.pdb` 可选，只用于报错时显示行号。）
 3. 启动游戏，检查 `BepInEx\LogOutput.log`，应出现：
    ```
-   [Info   :   BepInEx] Loading [No Empty Legs 1.1.1]
-   [Info   :No Empty Legs] No Empty Legs 1.1.1 loaded. Outbound=on, Return=on, VerboseLog=off. Planetary drones are left to vanilla logistics (no drone hooks installed).
+   [Info   :   BepInEx] Loading [No Empty Legs 1.1.2]
+   [Info   :No Empty Legs] No Empty Legs 1.1.2 loaded. Outbound=on, Return=on, VerboseLog=off. Planetary drones are left to vanilla logistics (no drone hooks installed).
    ```
 4. 首次启动会生成配置文件 `BepInEx\config\local.dsp.noempty.legs.cfg`。**从 1.1.0 升级时**：旧配置里的 `LocalOutboundBackfill` / `LocalReturnBackfill` 不再读取，可手动删除整个旧配置文件让游戏重新生成。
 
@@ -161,15 +161,15 @@ dotnet run --project tests/HaulCoreTests.csproj -c Release
 ### 已做验证
 
 - **单元测试 19/19 通过**：分组顺序、`split_inc` 全量穷举对拍、供应/需求预留、部分装载、翘曲器排除、游标轮转、多船依次预留不超卖、异常输入等；1.1.1 已移除全部本地小船测试。
-- **1.1.1 游戏内冒烟测试**（0.10.35.29659，BepInEx 5.4.17）：插件成功加载，输出 `No Empty Legs 1.1.1 loaded. Outbound=on, Return=on, VerboseLog=on. Planetary drones are left to vanilla logistics (no drone hooks installed).`；无本 Mod 异常，日志中无任何行星内 Hook 记录。见 `tests/evidence/test-run-6-v111-smoke.log`。
-- **星际运输船实测**（1.0.0 / 1.1.0 时期，远程 Hook 代码与 1.1.1 相同）：载入一个多座星际物流塔运行中的存档约 1.5 分钟，触发 10 次星际顺路带货（5 次去程、5 次返程），包含 `×1`、`×2`、`×3`、`×6`、`×19` 等明显不足整船的装载，日志无本 Mod 异常或报错。见 `tests/evidence/test-run-2-final.log`、`tests/evidence/test-run-3-v11-remote.log`。
+- **1.1.2 游戏内加载测试**（0.10.35.29659，BepInEx 5.4.17）：插件成功加载，输出 `No Empty Legs 1.1.2 loaded. Outbound=on, Return=on, VerboseLog=on. Planetary drones are left to vanilla logistics (no drone hooks installed).`；无本 Mod 异常，日志中无任何行星内 Hook 记录。见 `tests/evidence/test-run-7-v112-smoke.log`（1.1.1 的同项测试见 `tests/evidence/test-run-6-v111-smoke.log`）。
+- **星际运输船实测**（1.0.0 / 1.1.0 时期，远程 Hook 代码与 1.1.2 相同）：载入一个多座星际物流塔运行中的存档约 1.5 分钟，触发 10 次星际顺路带货（5 次去程、5 次返程），包含 `×1`、`×2`、`×3`、`×6`、`×19` 等明显不足整船的装载，日志无本 Mod 异常或报错。见 `tests/evidence/test-run-2-final.log`、`tests/evidence/test-run-3-v11-remote.log`。
 
 > 测试使用的是测试存档；原始 `5.dsv` 未被改写，备份在 `backup/` 目录。
 
 ### 发布产物
 
-- `dist/NoEmptyLegs-1.1.1-BepInEx.zip`：手动安装包，直接解压到游戏根目录即可（含 `BepInEx/plugins/NoEmptyLegs/DspNoEmptyLegs.dll` 和本说明）。
-- `dist/NoEmptyLegs-1.1.1-Thunderstore.zip`：Thunderstore / r2modman 格式包（`manifest.json`、`icon.png`、`README.md`、`CHANGELOG.md`、`LICENSE`、`plugins/DspNoEmptyLegs/DspNoEmptyLegs.dll`）。
+- `dist/NoEmptyLegs-1.1.2-BepInEx.zip`：手动安装包，直接解压到游戏根目录即可（含 `BepInEx/plugins/NoEmptyLegs/DspNoEmptyLegs.dll` 和本说明）。
+- `dist/NoEmptyLegs-1.1.2-Thunderstore.zip`：Thunderstore / r2modman 格式包（`manifest.json`、`icon.png`、`README.md`、`CHANGELOG.md`、`LICENSE`、`plugins/DspNoEmptyLegs/DspNoEmptyLegs.dll`）。
 - `dist/plugins/DspNoEmptyLegs/DspNoEmptyLegs.dll`：单独的插件 DLL。
 
 ---

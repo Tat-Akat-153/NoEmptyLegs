@@ -11,7 +11,7 @@ namespace DspNoEmptyLegs
     {
         public const string PluginGuid = "local.dsp.noempty.legs";
         public const string PluginName = "No Empty Legs";
-        public const string PluginVersion = "1.1.1";
+        public const string PluginVersion = "1.1.2";
 
         private ConfigEntry<bool> configEnabled;
         private ConfigEntry<bool> configOutbound;
